@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de Segurança do Trabalho - DSU</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            safety: {
+              navy: '#1e3a8a',
+              blue: '#3b82f6',
+              light: '#eff6ff',
+              orange: '#f97316',
+              red: '#ef4444',
+              green: '#22c55e',
+              slate: '#475569'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-blue-900 to-slate-800 text-white shadow-lg py-6 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-4">
+        <div class="bg-orange-500 p-3 rounded-lg text-white animate-pulse">
+          <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">DSU - Direção de Serviços Urbanos</h1>
+          <p class="text-blue-200 text-sm md:text-base">Painel de Controlo de Sinistralidade & Segurança | Jan a Mai 2026</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Interactive Filters -->
+        <div class="flex flex-col">
+          <label class="text-xs text-blue-200 font-semibold mb-1">Filtrar por Mês:</label>
+          <select id="monthFilter" onchange="filterData()" class="bg-blue-950 text-white border border-blue-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <option value="todos">Todos os Meses</option>
+            <option value="Janeiro">Janeiro</option>
+            <option value="Fevereiro">Fevereiro</option>
+            <option value="Março">Março</option>
+            <option value="Abril">Abril</option>
+            <option value="Maio">Maio</option>
+          </select>
+        </div>
+        <div class="flex flex-col">
+          <label class="text-xs text-blue-200 font-semibold mb-1">Filtrar por Gerência:</label>
+          <select id="gerenciaFilter" onchange="filterData()" class="bg-blue-950 text-white border border-blue-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <option value="todos">Todas as Gerências</option>
+            <option value="COM">COM</option>
+            <option value="UGE-O">UGE-O</option>
+            <option value="UCP">UCP</option>
+            <option value="UGE-S">UGE-S</option>
+            <option value="UCV">UCV</option>
+          </select>
+        </div>
+        <button onclick="resetFilters()" class="mt-5 bg-orange-500 hover:bg-orange-600 transition-all text-white font-semibold text-xs px-3 py-2 rounded-lg">
+          <i class="fa-solid fa-arrow-rotate-left mr-1"></i> Limpar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-6">
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Total Acidentes -->
+      <div class="bg-white rounded-xl shadow-sm border-l-4 border-orange-500 p-5 flex items-center justify-between transition-all hover:shadow-md">
+        <div>
+          <p class="text-sm font-semibold text-slate-500 uppercase">Total de Acidentes</p>
+          <h3 id="kpi-total-acidentes" class="text-3xl font-extrabold text-slate-800 mt-1">55</h3>
+          <span class="text-xs text-red-500 font-medium"><i class="fa-solid fa-arrow-trend-up"></i> Tendência de alta</span>
+        </div>
+        <div class="bg-orange-50 p-3 rounded-full text-orange-500">
+          <i class="fa-solid fa-user-injured text-2xl"></i>
+        </div>
+      </div>
+
+      <!-- Dias Perdidos -->
+      <div class="bg-white rounded-xl shadow-sm border-l-4 border-red-500 p-5 flex items-center justify-between transition-all hover:shadow-md">
+        <div>
+          <p class="text-sm font-semibold text-slate-500 uppercase">Dias de Afastamento</p>
+          <h3 id="kpi-total-dias" class="text-3xl font-extrabold text-slate-800 mt-1">492</h3>
+          <span class="text-xs text-slate-500">Dias de trabalho perdidos</span>
+        </div>
+        <div class="bg-red-50 p-3 rounded-full text-red-500">
+          <i class="fa-solid fa-calendar-times text-2xl"></i>
+        </div>
+      </div>
+
+      <!-- Taxa de Gravidade Média -->
+      <div class="bg-white rounded-xl shadow-sm border-l-4 border-blue-500 p-5 flex items-center justify-between transition-all hover:shadow-md">
+        <div>
+          <p class="text-sm font-semibold text-slate-500 uppercase">Severidade Média</p>
+          <h3 id="kpi-media-dias" class="text-3xl font-extrabold text-slate-800 mt-1">8.9</h3>
+          <span class="text-xs text-slate-500">Dias perdidos por acidente</span>
+        </div>
+        <div class="bg-blue-50 p-3 rounded-full text-blue-500">
+          <i class="fa-solid fa-hourglass-half text-2xl"></i>
+        </div>
+      </div>
+
+      <!-- Atividade Mais Crítica -->
+      <div class="bg-white rounded-xl shadow-sm border-l-4 border-purple-500 p-5 flex items-center justify-between transition-all hover:shadow-md">
+        <div>
+          <p class="text-sm font-semibold text-slate-500 uppercase">Atividade mais Afetada</p>
+          <h3 id="kpi-atividade-critica" class="text-lg font-bold text-slate-800 mt-2 truncate max-w-[180px]">Limpeza Escolas</h3>
+          <span class="text-xs text-purple-600 font-semibold"><i class="fa-solid fa-triangle-exclamation"></i> 19 Ocorrências</span>
+        </div>
+        <div class="bg-purple-50 p-3 rounded-full text-purple-500">
+          <i class="fa-solid fa-school text-2xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Grid - Row 1 -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Evolução Mensal -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 lg:col-span-2 flex flex-col justify-between">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="font-bold text-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-chart-line text-blue-600"></i> Evolução Mensal de Sinistralidade
+          </h4>
+          <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded font-semibold">Jan - Mai 2026</span>
+        </div>
+        <div class="h-64">
+          <canvas id="evolucaoChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Causas Comportamentais -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="font-bold text-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-brain text-orange-500"></i> Fatores Humanos / Causa Raiz
+          </h4>
+        </div>
+        <div class="h-64 flex justify-center items-center">
+          <canvas id="causasChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Grid - Row 2 -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      
+      <!-- Acidentes por Gerência -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="font-bold text-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-sitemap text-indigo-600"></i> Acidentes & Gravidade por Gerência
+          </h4>
+        </div>
+        <div class="h-64">
+          <canvas id="gerenciaChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Tipo de Acidente / Atividades -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="font-bold text-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-person-falling text-red-500"></i> Tipologia Física do Acidente
+          </h4>
+        </div>
+        <div class="h-64">
+          <canvas id="tipoAcidenteChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Raw Data Section -->
+    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex justify-between items-center mb-4">
+        <h4 class="font-bold text-slate-700 flex items-center gap-2">
+          <i class="fa-solid fa-table text-slate-600"></i> Registos Consolidados por Serviço / Atividade
+        </h4>
+        <span class="text-xs text-slate-500 font-semibold" id="tableRecordCount">Mostrando 5 registos</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 font-bold">
+              <th class="p-3">Serviço Desenvolvido</th>
+              <th class="p-3 text-center">Nº de Acidentes</th>
+              <th class="p-3 text-center">Dias Perdidos (Gravidade)</th>
+              <th class="p-3">Principais Causas Físicas Observadas</th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody" class="divide-y divide-slate-100 text-slate-700">
+            <!-- Dynamic Rows populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="bg-slate-800 text-slate-400 text-center py-6 text-sm border-t border-slate-700 mt-12">
+    <div class="max-w-7xl mx-auto px-4">
+      <p>&copy; 2026 Direção de Serviços Urbanos (DSU) - Prevenção de Acidentes. "Segurança é a nossa prioridade diária."</p>
+    </div>
+  </footer>
+
+  <script>
+    // Full Data model built from the source dynamic tables
+    const RAW_DATA = [
+      { mes: "Janeiro", gerencia: "UGE-O", subsetor: "UGE-O 10", atividade: "Limpeza Escolas Municipais", causa_raiz: "Falta de Atenção", tipo: "Escorregão", acidentes: 1, dias: 3 },
+      { mes: "Janeiro", gerencia: "UCP", subsetor: "UGH-L", atividade: "Higiene Hospitalar", causa_raiz: "Falta de Atenção", tipo: "Queda mesmo nível", acidentes: 1, dias: 2 },
+      { mes: "Janeiro", gerencia: "UGE-S", subsetor: "UGE-S 1", atividade: "Limpeza Escolas Municipais", causa_raiz: "Falta de Atenção", tipo: "Queda mesmo nível", acidentes: 1, dias: 14 },
+      { mes: "Janeiro", gerencia: "COM", subsetor: "COML06 - APA 9", atividade: "Preparo de Alimentos", causa_raiz: "Posicionamento Inseguro", tipo: "Impacto sofrido", acidentes: 2, dias: 5 },
+      
+      { mes: "Fevereiro", gerencia: "COM", subsetor: "COML06 - APA 5", atividade: "Preparo de Alimentos", causa_raiz: "Falta de Atenção", tipo: "Queimadura / Corte", acidentes: 3, dias: 15 },
+      { mes: "Fevereiro", gerencia: "UGE-O", subsetor: "UGE-O 9", atividade: "Limpeza Escolas Municipais", causa_raiz: "Falta de Atenção", tipo: "Queda mesmo nível", acidentes: 2, dias: 20 },
+      { mes: "Fevereiro", gerencia: "UCP", subsetor: "UGH-L", atividade: "Limpeza Praças e Parques", causa_raiz: "Procedimento Inadequado", tipo: "Impacto sofrido", acidentes: 2, dias: 12 },
+      { mes: "Fevereiro", gerencia: "UCV", subsetor: "UGV-N", atividade: "Corte de Árvores", causa_raiz: "Posicionamento Inseguro", tipo: "Queda diferente nível", acidentes: 1, dias: 3 },
+
+      { mes: "Março", gerencia: "COM", subsetor: "COML06 - APA 9", atividade: "Preparo de Alimentos", causa_raiz: "Falta de Atenção", tipo: "Queimadura / Corte", acidentes: 4, dias: 32 },
+      { mes: "Março", gerencia: "COM", subsetor: "COML06 - APA 4", atividade: "Limpeza Escolas Municipais", causa_raiz: "Posicionamento Inseguro", tipo: "Queda diferente nível", acidentes: 3, dias: 110 },
+      { mes: "Março", gerencia: "UGE-O", subsetor: "UGE-O 10", atividade: "Limpeza Escolas Municipais", causa_raiz: "Falta de Atenção", tipo: "Escorregão", acidentes: 3, dias: 15 },
+      { mes: "Março", gerencia: "UGE-S", subsetor: "UGE-S 1", atividade: "Limpeza Escolas Municipais", causa_raiz: "Falta de Atenção", tipo: "Queda mesmo nível", acidentes: 3, dias: 20 },
+      { mes: "Março", gerencia: "UCV", subsetor: "UGV-N", atividade: "Limpeza de Valas", causa_raiz: "Posicionamento Inseguro", tipo: "Queda diferente nível", acidentes: 2, dias: 5 },
+
+      { mes: "Abril", gerencia: "COM", subsetor: "COML06 - APA 7", atividade: "Preparo de Alimentos", causa_raiz: "Falta de Atenção", tipo: "Queimadura / Corte", acidentes: 3, dias: 18 },
+      { mes: "Abril", gerencia: "COM", subsetor: "COML06 - APA 1", atividade: "Limpeza Escolas Municipais", causa_raiz: "Falta de Atenção", tipo: "Queda mesmo nível", acidentes: 4, dias: 68 },
+      { mes: "Abril", gerencia: "UGE-O", subsetor: "UGE-O 9", atividade: "Limpeza Escolas Municipais", causa_raiz: "Falta de Atenção", tipo: "Escorregão", acidentes: 3, dias: 18 },
+      { mes: "Abril", gerencia: "UCP", subsetor: "UGH-L", atividade: "Higiene Hospitalar", causa_raiz: "Posicionamento Inseguro", tipo: "Impacto sofrido", acidentes: 2, dias: 10 },
+      { mes: "Abril", gerencia: "UCV", subsetor: "UGV-S", atividade: "Manutenção de Vias", causa_raiz: "Posicionamento Inseguro", tipo: "Queda diferente nível", acidentes: 1, dias: 10 },
+
+      { mes: "Maio", gerencia: "COM", subsetor: "COML06 - APA 10", atividade: "Preparo de Alimentos", causa_raiz: "Falta de Atenção", tipo: "Queimadura / Corte", acidentes: 3, dias: 18 },
+      { mes: "Maio", gerencia: "UGE-O", subsetor: "UGE-O 10", atividade: "Limpeza Escolas Municipais", causa_raiz: "Falta de Atenção", tipo: "Queda mesmo nível", acidentes: 3, dias: 12 },
+      { mes: "Maio", gerencia: "UGE-S", subsetor: "UGE-S 1", atividade: "Limpeza Escolas Municipais", causa_raiz: "Falta de Atenção", tipo: "Escorregão", acidentes: 2, dias: 15 },
+      { mes: "Maio", gerencia: "UCP", subsetor: "UGH-L", atividade: "Limpeza Praças e Parques", causa_raiz: "Falta de Atenção", tipo: "Impacto sofrido", acidentes: 2, dias: 6 },
+      { mes: "Maio", gerencia: "COM", subsetor: "COML06 - APA 2", atividade: "Limpeza Escolas Municipais", causa_raiz: "Posicionamento Inseguro", tipo: "Queda mesmo nível", acidentes: 2, dias: 25 },
+      { mes: "Maio", gerencia: "UGE-O", subsetor: "UGE-O 9", atividade: "Higiene Hospitalar", causa_raiz: "Posicionamento Inseguro", tipo: "Escorregão", acidentes: 2, dias: 36 }
+    ];
+
+    // Chart Handles
+    let evolucaoChart, causasChart, gerenciaChart, tipoAcidenteChart;
+
+    // Run on startup
+    window.onload = function() {
+      initCharts();
+      filterData();
+    };
+
+    function resetFilters() {
+      document.getElementById('monthFilter').value = 'todos';
+      document.getElementById('gerenciaFilter').value = 'todos';
+      filterData();
+    }
+
+    function filterData() {
+      const selectedMonth = document.getElementById('monthFilter').value;
+      const selectedGerencia = document.getElementById('gerenciaFilter').value;
+
+      // Filter dataset
+      let filtered = RAW_DATA.filter(item => {
+        const matchMonth = (selectedMonth === 'todos' || item.mes === selectedMonth);
+        const matchGerencia = (selectedGerencia === 'todos' || item.gerencia === selectedGerencia);
+        return matchMonth && matchGerencia;
+      });
+
+      updateKPIs(filtered);
+      updateCharts(filtered);
+      updateTable(filtered);
+    }
+
+    function updateKPIs(data) {
+      let totalAcidentes = 0;
+      let totalDias = 0;
+      let atividadesMap = {};
+
+      data.forEach(item => {
+        totalAcidentes += item.acidentes;
+        totalDias += item.dias;
+        atividadesMap[item.atividade] = (atividadesMap[item.atividade] || 0) + item.acidentes;
+      });
+
+      // Find top activity
+      let topAtividade = "Nenhuma";
+      let topCount = 0;
+      for (const [ativ, count] of Object.entries(atividadesMap)) {
+        if (count > topCount) {
+          topCount = count;
+          topAtividade = ativ;
+        }
+      }
+
+      // Format string
+      if(topAtividade.length > 15) {
+        topAtividade = topAtividade.substring(0, 15) + '...';
+      }
+
+      document.getElementById('kpi-total-acidentes').innerText = totalAcidentes;
+      document.getElementById('kpi-total-dias').innerText = totalDias;
+      document.getElementById('kpi-media-dias').innerText = totalAcidentes > 0 ? (totalDias / totalAcidentes).toFixed(1) : 0;
+      document.getElementById('kpi-atividade-critica').innerText = topAtividade;
+      document.getElementById('kpi-atividade-critica').title = topAtividade;
+    }
+
+    function updateTable(data) {
+      const tbody = document.getElementById('dataTableBody');
+      tbody.innerHTML = '';
+
+      // Aggregate data by activity
+      let agg = {};
+      data.forEach(item => {
+        if (!agg[item.atividade]) {
+          agg[item.atividade] = { acidentes: 0, dias: 0, tipos: new Set() };
+        }
+        agg[item.atividade].acidentes += item.acidentes;
+        agg[item.atividade].dias += item.dias;
+        agg[item.atividade].tipos.add(item.tipo);
+      });
+
+      const keys = Object.keys(agg);
+      document.getElementById('tableRecordCount').innerText = `A mostrar ${keys.length} atividades`;
+
+      if (keys.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">Sem registos para os filtros selecionados</td></tr>`;
+        return;
+      }
+
+      keys.forEach((atividade, index) => {
+        const row = document.createElement('tr');
+        if (index % 2 === 1) row.className = "bg-slate-50";
+        
+        const tiposList = Array.from(agg[atividade].tipos).join(', ');
+
+        row.innerHTML = `
+          <td class="p-3 font-semibold text-slate-800">${atividade}</td>
+          <td class="p-3 text-center font-bold text-orange-600">${agg[atividade].acidentes}</td>
+          <td class="p-3 text-center font-bold text-red-600">${agg[atividade].dias}</td>
+          <td class="p-3 text-xs text-slate-500 italic">${tiposList}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function initCharts() {
+      // 1. Chart Evolução (Combo Bar + Line)
+      const ctxEvolucao = document.getElementById('evolucaoChart').getContext('2d');
+      evolucaoChart = new Chart(ctxEvolucao, {
+        type: 'bar',
+        data: {
+          labels: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio'],
+          datasets: [
+            {
+              label: 'Nº de Acidentes',
+              data: [0, 0, 0, 0, 0],
+              backgroundColor: '#3b82f6',
+              borderRadius: 6,
+              yAxisID: 'yAcidentes'
+            },
+            {
+              label: 'Dias Perdidos',
+              data: [0, 0, 0, 0, 0],
+              type: 'line',
+              borderColor: '#ef4444',
+              backgroundColor: '#ef4444',
+              borderWidth: 3,
+              pointStyle: 'rectRot',
+              pointRadius: 6,
+              yAxisID: 'yDias'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            yAcidentes: {
+              type: 'linear',
+              position: 'left',
+              title: { display: true, text: 'Nº Acidentes', font: { weight: 'bold' } },
+              grid: { drawOnChartArea: false }
+            },
+            yDias: {
+              type: 'linear',
+              position: 'right',
+              title: { display: true, text: 'Dias de Afastamento', font: { weight: 'bold' } }
+            }
+          },
+          plugins: {
+            legend: { position: 'top' }
+          }
+        }
+      });
+
+      // 2. Chart Causas (Doughnut)
+      const ctxCausas = document.getElementById('causasChart').getContext('2d');
+      causasChart = new Chart(ctxCausas, {
+        type: 'doughnut',
+        data: {
+          labels: ['Falta de Atenção', 'Posicionamento Inseguro', 'Procedimento Inadequado'],
+          datasets: [{
+            data: [0, 0, 0],
+            backgroundColor: ['#ef4444', '#f97316', '#3b82f6'],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+          }
+        }
+      });
+
+      // 3. Chart Gerências (Horizontal Bar Grouped)
+      const ctxGerencia = document.getElementById('gerenciaChart').getContext('2d');
+      gerenciaChart = new Chart(ctxGerencia, {
+        type: 'bar',
+        data: {
+          labels: ['COM', 'UGE-O', 'UCP', 'UGE-S', 'UCV'],
+          datasets: [
+            {
+              label: 'Acidentes',
+              data: [0, 0, 0, 0, 0],
+              backgroundColor: '#4f46e5',
+              borderRadius: 4
+            },
+            {
+              label: 'Dias Perdidos',
+              data: [0, 0, 0, 0, 0],
+              backgroundColor: '#f43f5e',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: 'y',
+          scales: {
+            x: { beginAtZero: true }
+          },
+          plugins: {
+            legend: { position: 'top' }
+          }
+        }
+      });
+
+      // 4. Tipo de Acidente (Polar Area)
+      const ctxTipo = document.getElementById('tipoAcidenteChart').getContext('2d');
+      tipoAcidenteChart = new Chart(ctxTipo, {
+        type: 'polarArea',
+        data: {
+          labels: ['Queda mesmo nível', 'Escorregão', 'Queda diferente nível', 'Impacto sofrido', 'Queimadura / Corte'],
+          datasets: [{
+            data: [0, 0, 0, 0, 0],
+            backgroundColor: [
+              'rgba(239, 68, 68, 0.7)',
+              'rgba(249, 115, 22, 0.7)',
+              'rgba(234, 179, 8, 0.7)',
+              'rgba(59, 130, 246, 0.7)',
+              'rgba(168, 85, 247, 0.7)'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function updateCharts(data) {
+      // Data Processing for Charts
+      const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio'];
+      let acidentesMes = [0, 0, 0, 0, 0];
+      let diasMes = [0, 0, 0, 0, 0];
+
+      let causas = { 'Falta de Atenção': 0, 'Posicionamento Inseguro': 0, 'Procedimento Inadequado': 0 };
+      
+      let gerencias = { 'COM': { ac: 0, di: 0 }, 'UGE-O': { ac: 0, di: 0 }, 'UCP': { ac: 0, di: 0 }, 'UGE-S': { ac: 0, di: 0 }, 'UCV': { ac: 0, di: 0 } };
+
+      let tipos = { 'Queda mesmo nível': 0, 'Escorregão': 0, 'Queda diferente nível': 0, 'Impacto sofrido': 0, 'Queimadura / Corte': 0 };
+
+      data.forEach(item => {
+        // Monthly
+        let mIndex = meses.indexOf(item.mes);
+        if (mIndex !== -1) {
+          acidentesMes[mIndex] += item.acidentes;
+          diasMes[mIndex] += item.dias;
+        }
+
+        // Causas
+        if (causas[item.causa_raiz] !== undefined) {
+          causas[item.causa_raiz] += item.acidentes;
+        }
+
+        // Gerencias
+        if (gerencias[item.gerencia]) {
+          gerencias[item.gerencia].ac += item.acidentes;
+          gerencias[item.gerencia].di += item.dias;
+        }
+
+        // Tipos
+        if (tipos[item.tipo] !== undefined) {
+          tipos[item.tipo] += item.acidentes;
+        }
+      });
+
+      // Update Evolucao Chart
+      evolucaoChart.data.datasets[0].data = acidentesMes;
+      evolucaoChart.data.datasets[1].data = diasMes;
+      evolucaoChart.update();
+
+      // Update Causas Chart
+      causasChart.data.datasets[0].data = Object.values(causas);
+      causasChart.update();
+
+      // Update Gerencia Chart
+      const gerLabels = Object.keys(gerencias);
+      gerenciaChart.data.datasets[0].data = gerLabels.map(g => gerencias[g].ac);
+      gerenciaChart.data.datasets[1].data = gerLabels.map(g => gerencias[g].di);
+      gerenciaChart.update();
+
+      // Update Tipos Chart
+      tipoAcidenteChart.data.datasets[0].data = Object.values(tipos);
+      tipoAcidenteChart.update();
+    }
+  </script>
+</body>
+</html>
